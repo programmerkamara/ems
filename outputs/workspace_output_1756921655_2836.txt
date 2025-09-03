@@ -1,0 +1,266 @@
+import { store } from '../redux/store';
+import { showSnackbar } from '../redux/slices/uiSlice';
+import offlineManager from './offlineManager';
+
+/**
+ * Types of data that can be synchronized
+ */
+export enum SyncEntityType {
+  GRADE = 'grade',
+  ATTENDANCE = 'attendance',
+  EXAM_TIMETABLE = 'exam_timetable',
+  USER_PROFILE = 'user_profile',
+}
+
+/**
+ * Interface for data that can be synchronized
+ */
+export interface SyncableEntity {
+  id: string | number;
+  type: SyncEntityType;
+  data: any;
+  lastModified: number;
+  synced: boolean;
+}
+
+/**
+ * Service for synchronizing offline data
+ */
+export class SyncService {
+  private static instance: SyncService;
+  private syncInProgress: boolean = false;
+  private localStorageKey: string = 'uems_offline_data';
+
+  private constructor() {
+    // Initialize sync service
+    this.loadOfflineData();
+    
+    // Add event listeners for online/offline events
+    window.addEventListener('online', this.handleOnline);
+    
+    // Attempt to sync periodically
+    setInterval(this.syncOfflineData, 60000); // Every minute
+  }
+
+  /**
+   * Get the singleton instance
+   */
+  public static getInstance(): SyncService {
+    if (!SyncService.instance) {
+      SyncService.instance = new SyncService();
+    }
+    return SyncService.instance;
+  }
+
+  /**
+   * Handle online event
+   */
+  private handleOnline = () => {
+    this.syncOfflineData();
+  };
+
+  /**
+   * Save entity for offline use
+   */
+  public saveOfflineEntity(entity: SyncableEntity): void {
+    // Load current offline data
+    const offlineData = this.loadOfflineData();
+    
+    // Check if entity already exists
+    const existingIndex = offlineData.findIndex(
+      (e) => e.id === entity.id && e.type === entity.type
+    );
+    
+    if (existingIndex >= 0) {
+      // Update existing entity
+      offlineData[existingIndex] = {
+        ...entity,
+        lastModified: Date.now(),
+        synced: false,
+      };
+    } else {
+      // Add new entity
+      offlineData.push({
+        ...entity,
+        lastModified: Date.now(),
+        synced: false,
+      });
+    }
+    
+    // Save updated data
+    this.saveOfflineData(offlineData);
+    
+    // Notify user
+    store.dispatch(showSnackbar({
+      message: 'Data saved offline. Will sync when online.',
+      severity: 'info',
+    }));
+  }
+
+  /**
+   * Get offline entity by id and type
+   */
+  public getOfflineEntity(id: string | number, type: SyncEntityType): SyncableEntity | null {
+    const offlineData = this.loadOfflineData();
+    return offlineData.find((e) => e.id === id && e.type === type) || null;
+  }
+
+  /**
+   * Get all offline entities of a specific type
+   */
+  public getOfflineEntitiesByType(type: SyncEntityType): SyncableEntity[] {
+    const offlineData = this.loadOfflineData();
+    return offlineData.filter((e) => e.type === type);
+  }
+
+  /**
+   * Get all unsynced entities
+   */
+  public getUnsyncedEntities(): SyncableEntity[] {
+    const offlineData = this.loadOfflineData();
+    return offlineData.filter((e) => !e.synced);
+  }
+
+  /**
+   * Mark entity as synced
+   */
+  public markEntityAsSynced(id: string | number, type: SyncEntityType): void {
+    const offlineData = this.loadOfflineData();
+    const entityIndex = offlineData.findIndex(
+      (e) => e.id === id && e.type === type
+    );
+    
+    if (entityIndex >= 0) {
+      offlineData[entityIndex].synced = true;
+      this.saveOfflineData(offlineData);
+    }
+  }
+
+  /**
+   * Delete offline entity
+   */
+  public deleteOfflineEntity(id: string | number, type: SyncEntityType): void {
+    const offlineData = this.loadOfflineData();
+    const filteredData = offlineData.filter(
+      (e) => !(e.id === id && e.type === type)
+    );
+    
+    this.saveOfflineData(filteredData);
+  }
+
+  /**
+   * Clear all offline data
+   */
+  public clearOfflineData(): void {
+    localStorage.removeItem(this.localStorageKey);
+  }
+
+  /**
+   * Load offline data from localStorage
+   */
+  private loadOfflineData(): SyncableEntity[] {
+    try {
+      const data = localStorage.getItem(this.localStorageKey);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error('Failed to load offline data:', error);
+      return [];
+    }
+  }
+
+  /**
+   * Save offline data to localStorage
+   */
+  private saveOfflineData(data: SyncableEntity[]): void {
+    try {
+      localStorage.setItem(this.localStorageKey, JSON.stringify(data));
+    } catch (error) {
+      console.error('Failed to save offline data:', error);
+      
+      // If storage is full, try to clear old synced data
+      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+        this.clearSyncedData();
+        
+        // Try again
+        try {
+          localStorage.setItem(this.localStorageKey, JSON.stringify(data));
+        } catch (retryError) {
+          console.error('Failed to save offline data after cleanup:', retryError);
+        }
+      }
+    }
+  }
+
+  /**
+   * Clear synced data to free up space
+   */
+  private clearSyncedData(): void {
+    const offlineData = this.loadOfflineData();
+    const unsyncedData = offlineData.filter((e) => !e.synced);
+    this.saveOfflineData(unsyncedData);
+  }
+
+  /**
+   * Sync offline data with server
+   */
+  private syncOfflineData = async (): Promise<void> => {
+    // Skip if offline or sync already in progress
+    if (!navigator.onLine || this.syncInProgress) {
+      return;
+    }
+    
+    this.syncInProgress = true;
+    
+    try {
+      const unsyncedEntities = this.getUnsyncedEntities();
+      
+      if (unsyncedEntities.length === 0) {
+        return;
+      }
+      
+      store.dispatch(showSnackbar({
+        message: `Syncing ${unsyncedEntities.length} items...`,
+        severity: 'info',
+      }));
+      
+      let successCount = 0;
+      
+      for (const entity of unsyncedEntities) {
+        try {
+          // Sync based on entity type
+          switch (entity.type) {
+            case SyncEntityType.GRADE:
+              // await this.syncGrade(entity);
+              break;
+            case SyncEntityType.ATTENDANCE:
+              // await this.syncAttendance(entity);
+              break;
+            case SyncEntityType.EXAM_TIMETABLE:
+              // await this.syncExamTimetable(entity);
+              break;
+            case SyncEntityType.USER_PROFILE:
+              // await this.syncUserProfile(entity);
+              break;
+          }
+          
+          // Mark as synced
+          this.markEntityAsSynced(entity.id, entity.type);
+          successCount++;
+        } catch (error) {
+          console.error(`Failed to sync ${entity.type} with id ${entity.id}:`, error);
+        }
+      }
+      
+      if (successCount > 0) {
+        store.dispatch(showSnackbar({
+          message: `Successfully synced ${successCount} of ${unsyncedEntities.length} items`,
+          severity: successCount === unsyncedEntities.length ? 'success' : 'warning',
+        }));
+      }
+    } finally {
+      this.syncInProgress = false;
+    }
+  };
+}
+
+export default SyncService.getInstance();

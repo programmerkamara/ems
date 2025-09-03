@@ -1,0 +1,21 @@
+total 56
+drwxr-xr-x  8 root root 4096 Sep  3 17:15 .
+drwxr-xr-x  6 root root  183 Sep  3 16:46 ..
+-rw-r--r--  1 root root  564 Sep  3 16:04 App.css
+-rw-r--r--  1 root root  273 Sep  3 16:04 App.test.tsx
+-rw-r--r--  1 root root 3384 Sep  3 17:25 App.tsx
+drwxr-xr-x 11 root root  137 Sep  3 17:44 components
+drwxr-xr-x  2 root root   75 Sep  3 17:16 hooks
+-rw-r--r--  1 root root  366 Sep  3 16:04 index.css
+-rw-r--r--  1 root root 1481 Sep  3 17:11 index.tsx
+drwxr-xr-x  2 root root   50 Sep  3 16:37 layouts
+-rw-r--r--  1 root root 2632 Sep  3 16:04 logo.svg
+-rw-r--r--  1 root root 1409 Sep  3 17:14 manifest.json
+drwxr-xr-x  4 root root   35 Sep  3 16:39 pages
+-rw-r--r--  1 root root   40 Sep  3 16:04 react-app-env.d.ts
+drwxr-xr-x  3 root root   36 Sep  3 16:29 redux
+-rw-r--r--  1 root root  425 Sep  3 16:04 reportWebVitals.ts
+-rw-r--r--  1 root root 5146 Sep  3 17:10 serviceWorkerRegistration.ts
+-rw-r--r--  1 root root  241 Sep  3 16:04 setupTests.ts
+-rw-r--r--  1 root root 2300 Sep  3 16:28 theme.js
+drwxr-xr-x  2 root root   94 Sep  3 17:12 utils

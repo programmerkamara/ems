@@ -1,0 +1,56 @@
+{
+  "short_name": "UniMak UEMS",
+  "name": "UniMak Examination Management System",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "assets/images/logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "assets/images/logo512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#2e3192",
+  "background_color": "#ffffff",
+  "orientation": "portrait",
+  "description": "A secure examination management system for University of Makeni",
+  "categories": ["education", "productivity", "utilities"],
+  "screenshots": [
+    {
+      "src": "assets/images/screenshot1.png",
+      "type": "image/png",
+      "sizes": "1280x720"
+    },
+    {
+      "src": "assets/images/screenshot2.png",
+      "type": "image/png",
+      "sizes": "1280x720"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "description": "View your dashboard",
+      "url": "/dashboard",
+      "icons": [{ "src": "assets/images/dashboard-icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Grades",
+      "short_name": "Grades",
+      "description": "View grades",
+      "url": "/grades",
+      "icons": [{ "src": "assets/images/grades-icon.png", "sizes": "192x192" }]
+    }
+  ]
+}

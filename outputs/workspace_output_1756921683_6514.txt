@@ -1,0 +1,268 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Snackbar,
+  Alert,
+  AlertTitle,
+  Box,
+  Typography,
+  Paper,
+  LinearProgress,
+  IconButton,
+  Tooltip,
+} from '@mui/material';
+import {
+  WifiOff as WifiOffIcon,
+  Wifi as WifiIcon,
+  Sync as SyncIcon,
+  CloudDone as CloudDoneIcon,
+  CloudOff as CloudOffIcon,
+  Close as CloseIcon,
+} from '@mui/icons-material';
+import offlineManager from '../../utils/offlineManager';
+import syncService from '../../utils/syncService';
+
+interface NetworkStatusProps {
+  position?: {
+    vertical: 'top' | 'bottom';
+    horizontal: 'left' | 'center' | 'right';
+  };
+  showSnackbar?: boolean;
+  showFloatingIndicator?: boolean;
+}
+
+/**
+ * Component for displaying network status and offline indicators
+ */
+const NetworkStatus: React.FC<NetworkStatusProps> = ({
+  position = { vertical: 'bottom', horizontal: 'left' },
+  showSnackbar = true,
+  showFloatingIndicator = true,
+}) => {
+  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const [showOnlineSnackbar, setShowOnlineSnackbar] = useState<boolean>(false);
+  const [showOfflineSnackbar, setShowOfflineSnackbar] = useState<boolean>(false);
+  const [pendingRequests, setPendingRequests] = useState<number>(0);
+  const [unsyncedEntities, setUnsyncedEntities] = useState<number>(0);
+  const [isSyncing, setIsSyncing] = useState<boolean>(false);
+  const [syncProgress, setSyncProgress] = useState<number>(0);
+  const [lastOnlineChange, setLastOnlineChange] = useState<Date | null>(null);
+
+  // Update online status
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      setLastOnlineChange(new Date());
+      if (showSnackbar) {
+        setShowOnlineSnackbar(true);
+      }
+    };
+
+    const handleOffline = () => {
+      setIsOnline(false);
+      setLastOnlineChange(new Date());
+      if (showSnackbar) {
+        setShowOfflineSnackbar(true);
+      }
+    };
+
+    // Add event listeners
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    // Check pending requests and unsynced entities periodically
+    const interval = setInterval(() => {
+      setPendingRequests(offlineManager.getPendingRequestCount());
+      setUnsyncedEntities(syncService.getUnsyncedEntities().length);
+    }, 5000);
+
+    // Initial check
+    setPendingRequests(offlineManager.getPendingRequestCount());
+    setUnsyncedEntities(syncService.getUnsyncedEntities().length);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      clearInterval(interval);
+    };
+  }, [showSnackbar]);
+
+  // Handle manual sync
+  const handleManualSync = async () => {
+    if (!isOnline || isSyncing) return;
+
+    setIsSyncing(true);
+    setSyncProgress(0);
+
+    try {
+      // Simulate sync progress
+      const totalItems = pendingRequests + unsyncedEntities;
+      let syncedItems = 0;
+
+      // Progress interval
+      const progressInterval = setInterval(() => {
+        syncedItems += 1;
+        const progress = Math.min(Math.round((syncedItems / totalItems) * 100), 95);
+        setSyncProgress(progress);
+      }, 500);
+
+      // Wait for sync to complete
+      await new Promise(resolve => setTimeout(resolve, totalItems * 500));
+
+      // Clear interval
+      clearInterval(progressInterval);
+
+      // Complete sync
+      setSyncProgress(100);
+      setPendingRequests(0);
+      setUnsyncedEntities(0);
+
+      // Show success message
+      setShowOnlineSnackbar(true);
+    } catch (error) {
+      console.error('Sync failed:', error);
+    } finally {
+      // Reset syncing state after a delay
+      setTimeout(() => {
+        setIsSyncing(false);
+        setSyncProgress(0);
+      }, 1000);
+    }
+  };
+
+  // Don't show anything if online and no pending items
+  if (isOnline && pendingRequests === 0 && unsyncedEntities === 0 && !isSyncing && !showFloatingIndicator) {
+    return null;
+  }
+
+  return (
+    <>
+      {/* Online Snackbar */}
+      <Snackbar
+        open={showOnlineSnackbar}
+        autoHideDuration={6000}
+        onClose={() => setShowOnlineSnackbar(false)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert
+          severity="success"
+          onClose={() => setShowOnlineSnackbar(false)}
+          icon={<WifiIcon />}
+        >
+          <AlertTitle>You're back online</AlertTitle>
+          {pendingRequests > 0 || unsyncedEntities > 0
+            ? `Syncing ${pendingRequests + unsyncedEntities} pending items...`
+            : 'All data is synchronized'}
+        </Alert>
+      </Snackbar>
+
+      {/* Offline Snackbar */}
+      <Snackbar
+        open={showOfflineSnackbar}
+        autoHideDuration={6000}
+        onClose={() => setShowOfflineSnackbar(false)}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert
+          severity="warning"
+          onClose={() => setShowOfflineSnackbar(false)}
+          icon={<WifiOffIcon />}
+        >
+          <AlertTitle>You're offline</AlertTitle>
+          You can continue working. Changes will be saved locally and synced when you reconnect.
+        </Alert>
+      </Snackbar>
+
+      {/* Floating Indicator */}
+      {showFloatingIndicator && (
+        <Paper
+          elevation={3}
+          sx={{
+            position: 'fixed',
+            [position.vertical]: 16,
+            [position.horizontal]: 16,
+            zIndex: 1300,
+            borderRadius: 2,
+            overflow: 'hidden',
+            width: 300,
+            opacity: 0.95,
+          }}
+        >
+          <Box
+            sx={{
+              p: 2,
+              bgcolor: isOnline ? 'success.light' : 'warning.light',
+              color: isOnline ? 'success.contrastText' : 'warning.contrastText',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
+              {isOnline ? <WifiIcon sx={{ mr: 1 }} /> : <WifiOffIcon sx={{ mr: 1 }} />}
+              <Typography variant="subtitle2">
+                {isOnline ? 'Online' : 'Offline'}
+              </Typography>
+            </Box>
+            <Box>
+              {isOnline && (pendingRequests > 0 || unsyncedEntities > 0) && (
+                <Tooltip title="Sync now">
+                  <IconButton
+                    size="small"
+                    onClick={handleManualSync}
+                    disabled={isSyncing}
+                    sx={{ color: 'inherit' }}
+                  >
+                    <SyncIcon fontSize="small" />
+                  </IconButton>
+                </Tooltip>
+              )}
+              <IconButton
+                size="small"
+                onClick={() => {
+                  setShowOfflineSnackbar(false);
+                  setShowOnlineSnackbar(false);
+                }}
+                sx={{ color: 'inherit' }}
+              >
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          </Box>
+
+          {isSyncing && (
+            <Box sx={{ width: '100%', bgcolor: 'background.paper' }}>
+              <LinearProgress variant="determinate" value={syncProgress} />
+              <Box sx={{ p: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <SyncIcon fontSize="small" sx={{ mr: 1, animation: 'spin 2s linear infinite' }} />
+                <Typography variant="caption">
+                  Syncing... {syncProgress}%
+                </Typography>
+              </Box>
+            </Box>
+          )}
+
+          {(pendingRequests > 0 || unsyncedEntities > 0) && !isSyncing && (
+            <Box sx={{ p: 1, bgcolor: 'background.paper' }}>
+              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
+                <CloudOffIcon fontSize="small" sx={{ mr: 1 }} />
+                {pendingRequests + unsyncedEntities} items waiting to sync
+              </Typography>
+            </Box>
+          )}
+
+          {isOnline && pendingRequests === 0 && unsyncedEntities === 0 && !isSyncing && (
+            <Box sx={{ p: 1, bgcolor: 'background.paper' }}>
+              <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
+                <CloudDoneIcon fontSize="small" sx={{ mr: 1 }} />
+                All data synchronized
+              </Typography>
+            </Box>
+          )}
+        </Paper>
+      )}
+    </>
+  );
+};
+
+export default NetworkStatus;

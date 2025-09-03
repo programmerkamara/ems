@@ -1,0 +1,40 @@
+Collecting django
+  Downloading django-5.2.6-py3-none-any.whl.metadata (4.1 kB)
+Collecting djangorestframework
+  Downloading djangorestframework-3.16.1-py3-none-any.whl.metadata (11 kB)
+Collecting django-cors-headers
+  Downloading django_cors_headers-4.7.0-py3-none-any.whl.metadata (16 kB)
+Collecting django-filter
+  Downloading django_filter-25.1-py3-none-any.whl.metadata (5.1 kB)
+Collecting djangorestframework-simplejwt
+  Downloading djangorestframework_simplejwt-5.5.1-py3-none-any.whl.metadata (4.6 kB)
+Requirement already satisfied: pillow in /usr/local/lib/python3.11/site-packages (10.2.0)
+Collecting psycopg2-binary
+  Downloading psycopg2_binary-2.9.10-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+Collecting asgiref>=3.8.1 (from django)
+  Downloading asgiref-3.9.1-py3-none-any.whl.metadata (9.3 kB)
+Collecting sqlparse>=0.3.1 (from django)
+  Downloading sqlparse-0.5.3-py3-none-any.whl.metadata (3.9 kB)
+Collecting pyjwt>=1.7.1 (from djangorestframework-simplejwt)
+  Downloading PyJWT-2.10.1-py3-none-any.whl.metadata (4.0 kB)
+Downloading django-5.2.6-py3-none-any.whl (8.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.3/8.3 MB 138.4 MB/s eta 0:00:00
+Downloading djangorestframework-3.16.1-py3-none-any.whl (1.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 131.6 MB/s eta 0:00:00
+Downloading django_cors_headers-4.7.0-py3-none-any.whl (12 kB)
+Downloading django_filter-25.1-py3-none-any.whl (94 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 94.1/94.1 kB 49.1 MB/s eta 0:00:00
+Downloading djangorestframework_simplejwt-5.5.1-py3-none-any.whl (107 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 107.7/107.7 kB 51.3 MB/s eta 0:00:00
+Downloading psycopg2_binary-2.9.10-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.0 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 177.4 MB/s eta 0:00:00
+Downloading asgiref-3.9.1-py3-none-any.whl (23 kB)
+Downloading PyJWT-2.10.1-py3-none-any.whl (22 kB)
+Downloading sqlparse-0.5.3-py3-none-any.whl (44 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 44.4/44.4 kB 20.6 MB/s eta 0:00:00
+Installing collected packages: sqlparse, pyjwt, psycopg2-binary, asgiref, django, djangorestframework, django-filter, django-cors-headers, djangorestframework-simplejwt
+Successfully installed asgiref-3.9.1 django-5.2.6 django-cors-headers-4.7.0 django-filter-25.1 djangorestframework-3.16.1 djangorestframework-simplejwt-5.5.1 psycopg2-binary-2.9.10 pyjwt-2.10.1 sqlparse-0.5.3
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 25.2
+[notice] To update, run: pip install --upgrade pip

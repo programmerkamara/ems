@@ -1,0 +1,11 @@
+total 28
+drwxr-xr-x 5 root root  143 Sep  3 16:47 .
+drwxr-xr-x 4 root root 4096 Sep  3 17:05 ..
+-rw-r--r-- 1 root root  625 Sep  3 16:45 .env.example
+-rw-r--r-- 1 root root 5875 Sep  3 17:24 README.md
+drwxr-xr-x 7 root root  172 Sep  3 17:03 backend
+-rw-r--r-- 1 root root 2472 Sep  3 16:45 docker-compose.yml
+drwxr-xr-x 6 root root  183 Sep  3 16:46 frontend
+-rwxr-xr-x 1 root root  703 Sep  3 16:47 init.sh
+drwxr-xr-x 2 root root   24 Sep  3 16:45 nginx
+-rwxr-xr-x 1 root root  221 Sep  3 16:47 test.sh

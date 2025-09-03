@@ -1,0 +1,13 @@
+total 4632
+drwxr-xr-x 4 root root    4096 Sep  3 17:05 .
+drwxr-xr-x 1 root root     122 Sep  3 16:01 ..
+-rw-r--r-- 1 root root      29 Sep  3 17:29 .created
+-rw-r--r-- 1 root root  381557 Sep  3 16:01 UniMak-WEB.png
+-rw-r--r-- 1 root root 1914537 Sep  3 16:01 exam_office_seal.png
+drwxr-xr-x 2 root root    4096 Sep  3 17:46 outputs
+-rw-r--r-- 1 root root 2355790 Sep  3 16:02 statement_sample.jpg
+-rw-r--r-- 1 root root     865 Sep  3 17:05 test_django.py
+-rw-r--r-- 1 root root    2189 Sep  3 17:46 todo.md
+drwxr-xr-x 5 root root     143 Sep  3 16:47 uems
+-rw-r--r-- 1 root root   48550 Sep  3 16:01 unimak_bg_image.jpg
+-rw-r--r-- 1 root root   10959 Sep  3 16:01 unimak_logo.jpg

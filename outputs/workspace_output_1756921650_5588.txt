@@ -1,0 +1,218 @@
+import { store } from '../redux/store';
+import { showSnackbar } from '../redux/slices/uiSlice';
+
+/**
+ * Utility class for managing offline functionality
+ */
+export class OfflineManager {
+  private static instance: OfflineManager;
+  private isOnline: boolean = navigator.onLine;
+  private pendingRequests: Array<{
+    url: string;
+    method: string;
+    data: any;
+    headers: any;
+    timestamp: number;
+  }> = [];
+  private syncInProgress: boolean = false;
+
+  private constructor() {
+    // Load pending requests from localStorage
+    this.loadPendingRequests();
+    
+    // Add event listeners for online/offline events
+    window.addEventListener('online', this.handleOnline);
+    window.addEventListener('offline', this.handleOffline);
+    
+    // Check connection status periodically
+    setInterval(this.checkConnection, 30000);
+  }
+
+  /**
+   * Get the singleton instance
+   */
+  public static getInstance(): OfflineManager {
+    if (!OfflineManager.instance) {
+      OfflineManager.instance = new OfflineManager();
+    }
+    return OfflineManager.instance;
+  }
+
+  /**
+   * Handle online event
+   */
+  private handleOnline = () => {
+    this.isOnline = true;
+    store.dispatch(showSnackbar({
+      message: 'You are back online!',
+      severity: 'success'
+    }));
+    
+    // Sync pending requests
+    this.syncPendingRequests();
+  };
+
+  /**
+   * Handle offline event
+   */
+  private handleOffline = () => {
+    this.isOnline = false;
+    store.dispatch(showSnackbar({
+      message: 'You are offline. Changes will be saved locally and synced when you reconnect.',
+      severity: 'warning'
+    }));
+  };
+
+  /**
+   * Check connection status
+   */
+  private checkConnection = async () => {
+    try {
+      const response = await fetch('/api/health-check', { 
+        method: 'HEAD',
+        cache: 'no-store'
+      });
+      
+      const wasOffline = !this.isOnline;
+      this.isOnline = response.ok;
+      
+      if (wasOffline && this.isOnline) {
+        this.handleOnline();
+      } else if (!wasOffline && !this.isOnline) {
+        this.handleOffline();
+      }
+    } catch (error) {
+      if (this.isOnline) {
+        this.isOnline = false;
+        this.handleOffline();
+      }
+    }
+  };
+
+  /**
+   * Add a request to the pending queue
+   */
+  public addPendingRequest(url: string, method: string, data: any, headers: any): void {
+    const request = {
+      url,
+      method,
+      data,
+      headers,
+      timestamp: Date.now()
+    };
+    
+    this.pendingRequests.push(request);
+    this.savePendingRequests();
+    
+    store.dispatch(showSnackbar({
+      message: 'Request saved offline. It will be processed when you reconnect.',
+      severity: 'info'
+    }));
+  }
+
+  /**
+   * Save pending requests to localStorage
+   */
+  private savePendingRequests(): void {
+    try {
+      localStorage.setItem('pendingRequests', JSON.stringify(this.pendingRequests));
+    } catch (error) {
+      console.error('Failed to save pending requests to localStorage:', error);
+    }
+  }
+
+  /**
+   * Load pending requests from localStorage
+   */
+  private loadPendingRequests(): void {
+    try {
+      const savedRequests = localStorage.getItem('pendingRequests');
+      if (savedRequests) {
+        this.pendingRequests = JSON.parse(savedRequests);
+      }
+    } catch (error) {
+      console.error('Failed to load pending requests from localStorage:', error);
+      this.pendingRequests = [];
+    }
+  }
+
+  /**
+   * Sync pending requests when online
+   */
+  private syncPendingRequests = async () => {
+    if (!this.isOnline || this.syncInProgress || this.pendingRequests.length === 0) {
+      return;
+    }
+    
+    this.syncInProgress = true;
+    
+    try {
+      const requestsToSync = [...this.pendingRequests];
+      this.pendingRequests = [];
+      this.savePendingRequests();
+      
+      store.dispatch(showSnackbar({
+        message: `Syncing ${requestsToSync.length} pending requests...`,
+        severity: 'info'
+      }));
+      
+      let successCount = 0;
+      let failedRequests = [];
+      
+      for (const request of requestsToSync) {
+        try {
+          await fetch(request.url, {
+            method: request.method,
+            headers: {
+              'Content-Type': 'application/json',
+              ...request.headers
+            },
+            body: JSON.stringify(request.data)
+          });
+          
+          successCount++;
+        } catch (error) {
+          console.error('Failed to sync request:', error);
+          failedRequests.push(request);
+        }
+      }
+      
+      // Add failed requests back to the queue
+      if (failedRequests.length > 0) {
+        this.pendingRequests = [...this.pendingRequests, ...failedRequests];
+        this.savePendingRequests();
+      }
+      
+      store.dispatch(showSnackbar({
+        message: `Synced ${successCount} of ${requestsToSync.length} requests.`,
+        severity: successCount === requestsToSync.length ? 'success' : 'warning'
+      }));
+    } finally {
+      this.syncInProgress = false;
+    }
+  };
+
+  /**
+   * Get the current online status
+   */
+  public isNetworkOnline(): boolean {
+    return this.isOnline;
+  }
+
+  /**
+   * Get the number of pending requests
+   */
+  public getPendingRequestCount(): number {
+    return this.pendingRequests.length;
+  }
+
+  /**
+   * Clear all pending requests
+   */
+  public clearPendingRequests(): void {
+    this.pendingRequests = [];
+    this.savePendingRequests();
+  }
+}
+
+export default OfflineManager.getInstance();

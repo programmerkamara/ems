@@ -1,0 +1,10 @@
+total 4616
+drwxr-xr-x 3 root root     164 Sep  3 16:02 .
+drwxr-xr-x 1 root root     122 Sep  3 16:01 ..
+-rw-r--r-- 1 root root  381557 Sep  3 16:01 UniMak-WEB.png
+-rw-r--r-- 1 root root 1914537 Sep  3 16:01 exam_office_seal.png
+drwxr-xr-x 2 root root      50 Sep  3 16:02 outputs
+-rw-r--r-- 1 root root 2355790 Sep  3 16:02 statement_sample.jpg
+-rw-r--r-- 1 root root    1412 Sep  3 16:02 todo.md
+-rw-r--r-- 1 root root   48550 Sep  3 16:01 unimak_bg_image.jpg
+-rw-r--r-- 1 root root   10959 Sep  3 16:01 unimak_logo.jpg

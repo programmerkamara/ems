@@ -1,0 +1,12 @@
+total 80
+drwxr-xr-x  3 root root  4096 Sep  3 17:25 .
+drwxr-xr-x 11 root root   137 Sep  3 17:44 ..
+-rw-r--r--  1 root root 12602 Sep  3 17:17 DataExport.tsx
+-rw-r--r--  1 root root 21598 Sep  3 17:18 DataImport.tsx
+-rw-r--r--  1 root root  2392 Sep  3 16:41 DialogManager.tsx
+-rw-r--r--  1 root root  1155 Sep  3 16:40 GlobalSnackbar.tsx
+-rw-r--r--  1 root root   814 Sep  3 16:42 LoadingOverlay.tsx
+-rw-r--r--  1 root root  8532 Sep  3 17:25 NetworkStatus.tsx
+-rw-r--r--  1 root root  4030 Sep  3 17:11 OfflineIndicator.tsx
+-rw-r--r--  1 root root  5065 Sep  3 17:19 QRCodeGenerator.tsx
+drwxr-xr-x  2 root root    75 Sep  3 16:42 dialogs

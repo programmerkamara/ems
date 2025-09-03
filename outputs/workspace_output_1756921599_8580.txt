@@ -1,0 +1,13 @@
+total 756
+drwxr-xr-x   6 root root    183 Sep  3 16:46 .
+drwxr-xr-x   5 root root    143 Sep  3 16:47 ..
+-rw-r--r--   1 root root    310 Sep  3 16:04 .gitignore
+-rw-r--r--   1 root root    548 Sep  3 16:46 Dockerfile
+-rw-r--r--   1 root root   2117 Sep  3 16:04 README.md
+drwxr-xr-x   2 root root     24 Sep  3 16:46 nginx
+drwxr-xr-x 913 root root  28672 Sep  3 16:04 node_modules
+-rw-r--r--   1 root root 699419 Sep  3 16:04 package-lock.json
+-rw-r--r--   1 root root   1462 Sep  3 16:04 package.json
+drwxr-xr-x   3 root root   4096 Sep  3 17:24 public
+drwxr-xr-x   8 root root   4096 Sep  3 17:15 src
+-rw-r--r--   1 root root    535 Sep  3 16:04 tsconfig.json

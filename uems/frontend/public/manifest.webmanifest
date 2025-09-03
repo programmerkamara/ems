@@ -1,0 +1,60 @@
+{
+  "name": "UniMak Examination Management System",
+  "short_name": "UniMak UEMS",
+  "description": "A secure examination management system for University of Makeni",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2e3192",
+  "icons": [
+    {
+      "src": "assets/images/unimak_logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/images/exam_office_seal.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/images/screenshot1.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide"
+    },
+    {
+      "src": "assets/images/screenshot2.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "url": "/dashboard",
+      "description": "View your dashboard"
+    },
+    {
+      "name": "Grades",
+      "url": "/grades",
+      "description": "View grades"
+    },
+    {
+      "name": "Exam Timetable",
+      "url": "/exam-timetable",
+      "description": "View exam timetable"
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "categories": ["education", "productivity", "utilities"],
+  "orientation": "any",
+  "lang": "en",
+  "dir": "ltr"
+}

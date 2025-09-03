@@ -1,0 +1,7 @@
+total 32
+drwxr-xr-x 2 root root   94 Sep  3 17:12 .
+drwxr-xr-x 8 root root 4096 Sep  3 17:15 ..
+-rw-r--r-- 1 root root 4901 Sep  3 17:09 apiClient.ts
+-rw-r--r-- 1 root root  562 Sep  3 16:42 copyAssets.ts
+-rw-r--r-- 1 root root 5458 Sep  3 17:09 offlineManager.ts
+-rw-r--r-- 1 root root 6987 Sep  3 17:12 syncService.ts

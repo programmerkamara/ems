@@ -1,0 +1,12 @@
+total 16
+drwxr-xr-x 7 root root 172 Sep  3 17:03 .
+drwxr-xr-x 5 root root 143 Sep  3 16:47 ..
+-rw-r--r-- 1 root root 673 Sep  3 16:46 Dockerfile
+drwxr-xr-x 4 root root 164 Sep  3 16:59 authentication
+drwxr-xr-x 4 root root 164 Sep  3 16:59 core
+drwxr-xr-x 4 root root 164 Sep  3 16:59 examination
+-rwxr-xr-x 1 root root 668 Sep  3 16:03 manage.py
+-rw-r--r-- 1 root root 649 Sep  3 16:44 requirements.txt
+-rw-r--r-- 1 root root 707 Sep  3 17:03 test_setup.py
+drwxr-xr-x 3 root root 108 Sep  3 16:03 uems_project
+drwxr-xr-x 4 root root 164 Sep  3 16:59 users

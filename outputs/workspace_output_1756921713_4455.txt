@@ -1,0 +1,394 @@
+import React from 'react';
+import {
+  Box,
+  Card,
+  CardContent,
+  Grid,
+  Typography,
+  Paper,
+  Divider,
+  LinearProgress,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemIcon,
+  Button,
+  useTheme,
+} from '@mui/material';
+import {
+  Assessment as AssessmentIcon,
+  School as SchoolIcon,
+  Event as EventIcon,
+  Person as PersonIcon,
+  Notifications as NotificationsIcon,
+  CheckCircle as CheckCircleIcon,
+  Warning as WarningIcon,
+  Error as ErrorIcon,
+  ArrowForward as ArrowForwardIcon,
+} from '@mui/icons-material';
+import { Link as RouterLink } from 'react-router-dom';
+
+interface StatCardProps {
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: string;
+  subtitle?: string;
+  progress?: number;
+}
+
+interface NotificationItem {
+  id: string | number;
+  title: string;
+  message: string;
+  type: 'info' | 'warning' | 'error' | 'success';
+  date: string;
+  link?: string;
+}
+
+interface ActionItem {
+  id: string | number;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  link: string;
+  color?: string;
+}
+
+interface DashboardSummaryProps {
+  stats: {
+    totalStudents?: number;
+    totalCourses?: number;
+    pendingGrades?: number;
+    upcomingExams?: number;
+    completedGrades?: number;
+    totalGrades?: number;
+  };
+  notifications: NotificationItem[];
+  actions: ActionItem[];
+  role: string;
+  userName: string;
+  recentActivity?: Array<{
+    id: string | number;
+    action: string;
+    date: string;
+    details: string;
+  }>;
+}
+
+// Stat Card Component
+const StatCard: React.FC<StatCardProps> = ({
+  title,
+  value,
+  icon,
+  color,
+  subtitle,
+  progress,
+}) => {
+  const theme = useTheme();
+  
+  return (
+    <Card sx={{ height: '100%' }}>
+      <CardContent>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <Box
+            sx={{
+              bgcolor: `${color}.light`,
+              color: `${color}.main`,
+              p: 1,
+              borderRadius: 1,
+              mr: 2,
+            }}
+          >
+            {icon}
+          </Box>
+          <Typography variant="h6" component="div">
+            {title}
+          </Typography>
+        </Box>
+        <Typography variant="h4" component="div" sx={{ fontWeight: 'bold' }}>
+          {value}
+        </Typography>
+        {subtitle && (
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            {subtitle}
+          </Typography>
+        )}
+        {progress !== undefined && (
+          <Box sx={{ mt: 2 }}>
+            <LinearProgress
+              variant="determinate"
+              value={progress}
+              sx={{
+                height: 8,
+                borderRadius: 4,
+                bgcolor: theme.palette.grey[200],
+                '& .MuiLinearProgress-bar': {
+                  borderRadius: 4,
+                  bgcolor: `${color}.main`,
+                },
+              }}
+            />
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              {progress}% Complete
+            </Typography>
+          </Box>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+/**
+ * Dashboard summary component displaying key metrics and actions
+ */
+const DashboardSummary: React.FC<DashboardSummaryProps> = ({
+  stats,
+  notifications,
+  actions,
+  role,
+  userName,
+  recentActivity = [],
+}) => {
+  const theme = useTheme();
+  
+  // Calculate grade completion percentage
+  const gradeCompletionPercentage =
+    stats.totalGrades && stats.totalGrades > 0
+      ? Math.round((stats.completedGrades || 0) / stats.totalGrades * 100)
+      : 0;
+  
+  // Get notification icon based on type
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'success':
+        return <CheckCircleIcon color="success" />;
+      case 'warning':
+        return <WarningIcon color="warning" />;
+      case 'error':
+        return <ErrorIcon color="error" />;
+      default:
+        return <NotificationsIcon color="info" />;
+    }
+  };
+  
+  return (
+    <Box sx={{ flexGrow: 1 }}>
+      {/* Welcome Message */}
+      <Paper sx={{ p: 3, mb: 3 }}>
+        <Typography variant="h4" gutterBottom>
+          Welcome, {userName}
+        </Typography>
+        <Typography variant="body1" color="text.secondary">
+          {role === 'ADMIN' && 'University Admin Dashboard'}
+          {role === 'CAMPUS_ADMIN' && 'Campus Admin Dashboard'}
+          {role === 'LECTURER' && 'Lecturer Dashboard'}
+          {role === 'DATA_ENTRY' && 'Data Entry Officer Dashboard'}
+          {role === 'QA' && 'Quality Assurance Dashboard'}
+          {role === 'DEAN' && 'Dean / Head of Department Dashboard'}
+          {role === 'STUDENT' && 'Student Dashboard'}
+          {role === 'EXTERNAL' && 'External Verifier Dashboard'}
+        </Typography>
+      </Paper>
+      
+      {/* Stats Cards */}
+      <Grid container spacing={3} sx={{ mb: 3 }}>
+        {role !== 'STUDENT' && (
+          <Grid item xs={12} sm={6} md={3}>
+            <StatCard
+              title="Students"
+              value={stats.totalStudents || 0}
+              icon={<PersonIcon />}
+              color="primary"
+            />
+          </Grid>
+        )}
+        
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard
+            title="Courses"
+            value={stats.totalCourses || 0}
+            icon={<SchoolIcon />}
+            color="secondary"
+          />
+        </Grid>
+        
+        {(role === 'LECTURER' || role === 'DATA_ENTRY' || role === 'QA' || role === 'DEAN' || role === 'ADMIN') && (
+          <Grid item xs={12} sm={6} md={3}>
+            <StatCard
+              title="Pending Grades"
+              value={stats.pendingGrades || 0}
+              icon={<AssessmentIcon />}
+              color="warning"
+              subtitle={`${stats.completedGrades || 0} of ${stats.totalGrades || 0} grades completed`}
+              progress={gradeCompletionPercentage}
+            />
+          </Grid>
+        )}
+        
+        <Grid item xs={12} sm={6} md={3}>
+          <StatCard
+            title="Upcoming Exams"
+            value={stats.upcomingExams || 0}
+            icon={<EventIcon />}
+            color="info"
+          />
+        </Grid>
+      </Grid>
+      
+      {/* Quick Actions and Notifications */}
+      <Grid container spacing={3}>
+        {/* Quick Actions */}
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ height: '100%' }}>
+            <Box sx={{ p: 2, bgcolor: theme.palette.primary.main, color: 'white' }}>
+              <Typography variant="h6">Quick Actions</Typography>
+            </Box>
+            <Divider />
+            <List sx={{ p: 0 }}>
+              {actions.map((action) => (
+                <React.Fragment key={action.id}>
+                  <ListItem
+                    component={RouterLink}
+                    to={action.link}
+                    sx={{
+                      py: 2,
+                      '&:hover': {
+                        bgcolor: theme.palette.action.hover,
+                      },
+                    }}
+                  >
+                    <ListItemIcon sx={{ color: action.color || 'primary.main' }}>
+                      {action.icon}
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={action.title}
+                      secondary={action.description}
+                      primaryTypographyProps={{ fontWeight: 'medium' }}
+                    />
+                    <ArrowForwardIcon color="action" />
+                  </ListItem>
+                  <Divider />
+                </React.Fragment>
+              ))}
+            </List>
+          </Paper>
+        </Grid>
+        
+        {/* Notifications */}
+        <Grid item xs={12} md={6}>
+          <Paper sx={{ height: '100%' }}>
+            <Box sx={{ p: 2, bgcolor: theme.palette.secondary.main, color: 'white' }}>
+              <Typography variant="h6">Notifications</Typography>
+            </Box>
+            <Divider />
+            {notifications.length > 0 ? (
+              <List sx={{ p: 0 }}>
+                {notifications.map((notification) => (
+                  <React.Fragment key={notification.id}>
+                    <ListItem
+                      component={notification.link ? RouterLink : 'li'}
+                      to={notification.link}
+                      sx={{
+                        py: 2,
+                        '&:hover': {
+                          bgcolor: theme.palette.action.hover,
+                        },
+                      }}
+                    >
+                      <ListItemIcon>
+                        {getNotificationIcon(notification.type)}
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={notification.title}
+                        secondary={
+                          <>
+                            {notification.message}
+                            <Typography
+                              component="span"
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{ display: 'block', mt: 0.5 }}
+                            >
+                              {notification.date}
+                            </Typography>
+                          </>
+                        }
+                        primaryTypographyProps={{ fontWeight: 'medium' }}
+                      />
+                    </ListItem>
+                    <Divider />
+                  </React.Fragment>
+                ))}
+              </List>
+            ) : (
+              <Box sx={{ p: 3, textAlign: 'center' }}>
+                <Typography color="textSecondary">No new notifications</Typography>
+              </Box>
+            )}
+            {notifications.length > 0 && (
+              <Box sx={{ p: 2, textAlign: 'center' }}>
+                <Button
+                  component={RouterLink}
+                  to="/notifications"
+                  color="secondary"
+                  endIcon={<ArrowForwardIcon />}
+                >
+                  View All Notifications
+                </Button>
+              </Box>
+            )}
+          </Paper>
+        </Grid>
+      </Grid>
+      
+      {/* Recent Activity */}
+      {recentActivity && recentActivity.length > 0 && (
+        <Paper sx={{ mt: 3 }}>
+          <Box sx={{ p: 2, bgcolor: theme.palette.grey[100] }}>
+            <Typography variant="h6">Recent Activity</Typography>
+          </Box>
+          <Divider />
+          <List sx={{ p: 0 }}>
+            {recentActivity.map((activity) => (
+              <React.Fragment key={activity.id}>
+                <ListItem sx={{ py: 2 }}>
+                  <ListItemText
+                    primary={activity.action}
+                    secondary={
+                      <>
+                        {activity.details}
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ display: 'block', mt: 0.5 }}
+                        >
+                          {activity.date}
+                        </Typography>
+                      </>
+                    }
+                    primaryTypographyProps={{ fontWeight: 'medium' }}
+                  />
+                </ListItem>
+                <Divider />
+              </React.Fragment>
+            ))}
+          </List>
+          <Box sx={{ p: 2, textAlign: 'center' }}>
+            <Button
+              component={RouterLink}
+              to="/activity"
+              color="primary"
+              endIcon={<ArrowForwardIcon />}
+            >
+              View All Activity
+            </Button>
+          </Box>
+        </Paper>
+      )}
+    </Box>
+  );
+};
+
+export default DashboardSummary;

@@ -1,0 +1,12 @@
+total 8
+drwxr-xr-x 11 root root  137 Sep  3 17:44 .
+drwxr-xr-x  8 root root 4096 Sep  3 17:15 ..
+drwxr-xr-x  2 root root   32 Sep  3 17:44 admin
+drwxr-xr-x  2 root root   35 Sep  3 17:38 attendance
+drwxr-xr-x  2 root root   58 Sep  3 16:40 auth
+drwxr-xr-x  3 root root 4096 Sep  3 17:25 common
+drwxr-xr-x  2 root root   34 Sep  3 17:22 dashboard
+drwxr-xr-x  2 root root   31 Sep  3 17:23 exams
+drwxr-xr-x  2 root root   84 Sep  3 17:41 grades
+drwxr-xr-x  2 root root   66 Sep  3 17:26 results
+drwxr-xr-x  2 root root   31 Sep  3 17:42 student
